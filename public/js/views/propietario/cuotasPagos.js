@@ -137,7 +137,9 @@ async function renderLiveCuotas(user) {
                 <td>${formatDate(fee.due_date)}</td>
                 <td>${formatCurrency(fee.fee_amount)}</td>
                 <td>${fee.days_late > 0 ? `<span style="color: var(--status-danger); font-weight: 700;">${fee.days_late} ${fee.days_late === 1 ? 'día' : 'días'}</span>` : '<span style="color: var(--text-dim);">0 días</span>'}</td>
-                <td>${fee.interest_amount > 0 ? `<span style="color: var(--status-danger); font-weight: 700;">${formatCurrency(fee.interest_amount)}</span>` : formatCurrency(0)}</td>
+                <td>${fee.mora_waived
+                  ? `<span class="badge badge-info">Mora condonada</span><span class="cell-note">Se condonaron ${formatCurrency(fee.mora_waived_amount)}</span>`
+                  : (fee.interest_amount > 0 ? `<span style="color: var(--status-danger); font-weight: 700;">${formatCurrency(fee.interest_amount)}</span>` : formatCurrency(0))}</td>
                 <td><strong>${formatCurrency(fee.total_amount)}</strong>${partial
                   ? `<span class="cell-note">Pagado ${formatCurrency(paidSoFar)} · Saldo ${formatCurrency(Math.max(0, fee.total_amount - paidSoFar))}</span>` : ''}</td>
                 <td>${feeBadge(fee)}</td>

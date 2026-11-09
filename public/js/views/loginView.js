@@ -1,5 +1,6 @@
 /* Pantalla de ingreso: usuario (nombre completo) + contraseña */
 import { authService } from '../services/authService.js';
+import { isSessionRemembered, setRememberSession } from '../authStorage.js';
 
 export function renderLogin(root, onSuccess) {
   root.innerHTML = `
@@ -29,6 +30,12 @@ export function renderLogin(root, onSuccess) {
           </div>
         </div>
 
+        <label class="checkbox-group" style="margin: 0.25rem 0 0.25rem;">
+          <input type="checkbox" id="login-remember" ${isSessionRemembered() ? 'checked' : ''}>
+          <span class="checkbox-label">Mantener la sesión iniciada en este dispositivo</span>
+        </label>
+        <span class="login-hint" style="display: block; margin-bottom: 0.75rem;">Desmárquela si usa un computador que no es suyo.</span>
+
         <div id="login-error" class="form-error" role="alert" hidden></div>
 
         <button type="submit" class="btn btn-primary login-submit" id="login-submit">
@@ -56,6 +63,7 @@ export function renderLogin(root, onSuccess) {
     submit.disabled = true;
     submit.textContent = 'Ingresando...';
     try {
+      setRememberSession($('#login-remember').checked);   // se decide ANTES de iniciar sesión: define dónde se guarda
       await authService.signIn($('#login-user').value, $('#login-pass').value);
       onSuccess();
     } catch (err) {

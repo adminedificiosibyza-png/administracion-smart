@@ -767,7 +767,9 @@
 
 /* Cobranza: tabla compacta para que entren todas las columnas sin desplazarse */
 .cobranza-table { font-size: 0.82rem; }
-.cobranza-table td, .cobranza-table th { padding: 0.6rem 0.5rem; }
+.cobranza-table td, .cobranza-table th { padding: 0.65rem 0.7rem; }
+/* Columnas de datos y de acciones centradas; Dpto. y Propietario quedan a la izquierda */
+.cobranza-table th:nth-child(n+3), .cobranza-table td:nth-child(n+3) { text-align: center; }
 .cobranza-table th:last-child, .cobranza-table td:last-child { padding-right: 0.75rem; }
 .cobranza-table td:nth-child(2) { min-width: 130px; max-width: 190px; }
 .cobranza-table .btn-sm { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
@@ -787,3 +789,26 @@
 .report-table th, .report-table td { white-space: nowrap; padding: 0.6rem 0.6rem; }
 .report-table td:nth-child(2) { white-space: normal; min-width: 150px; max-width: 230px; }
 .report-table .cell-note { font-size: 0.7rem; }
+/* =====================================================================================
+   CELULAR - Inicio del propietario: más compacto, centrado y menos abrumador
+   (va al final de este archivo para que gane a los estilos base de arriba)
+   ===================================================================================== */
+@media (max-width: 700px) {
+  .portal-hero { flex-direction: column; align-items: center; text-align: center; gap: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
+  .portal-hero-title h2 { font-size: 1.2rem; line-height: 1.25; margin-bottom: 0.2rem; }
+  .portal-hero-title p { font-size: 0.86rem; line-height: 1.4; }
+  .unit-pill { padding: 0.3rem 0.85rem; font-size: 0.88rem; }
+  .fee-status-banner { padding: 1rem; margin-bottom: 1rem; }
+  .fee-status-header { flex-direction: column; align-items: center; text-align: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .fee-status-banner .fee-state-label { font-size: 0.66rem; }
+  .fee-state-value { font-size: 1.5rem; }
+  .fee-status-banner p { font-size: 0.86rem; }
+  .fee-status-banner .badge { font-size: 0.74rem; }
+  .fee-debt-breakdown { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; padding: 0.75rem; text-align: center; }
+  .fee-status-banner .table-responsive { margin-top: 0.5rem !important; }
+  .fee-status-banner .table-cards tbody tr { padding: 0.35rem 0.8rem; }
+  .fee-status-banner .table-cards td { font-size: 0.84rem; padding: 0.3rem 0; }
+  .fee-status-banner .table-cards td:first-child { justify-content: center; text-align: center; font-size: 0.98rem; }
+  .fee-status-banner > div[style*="text-align: right"] { text-align: center !important; }
+  .fee-status-banner #banner-go-fees { width: 100%; justify-content: center; }
+}

@@ -11,6 +11,16 @@ const demoStorage = {
 };
 if (LIVE) { try { DEMO_KEYS.forEach(k => localStorage.removeItem(k)); } catch { /* sin almacenamiento */ } }
 
+// Pantalla en la que se estaba: sobrevive a recargar la página (solo en esta pestaña; se borra al cerrar sesión o la pestaña)
+export const VIEW_KEY = 'sa_current_view';
+const KNOWN_VIEWS = {
+  propietario: ['propietario-dashboard', 'propietario-reservas', 'propietario-mis-reservas', 'propietario-cuotas', 'propietario-normas',
+    'propietario-comunicados', 'propietario-perfil'],
+  administradora: ['admin-dashboard', 'admin-cobranza', 'admin-morosidad', 'admin-reservas', 'admin-areas', 'admin-datos-pago',
+    'admin-mantenimiento', 'admin-resultado', 'admin-caja', 'admin-normas', 'admin-home', 'admin-edificios', 'admin-usuarios',
+    'admin-propietarios', 'admin-reportes', 'admin-comunicados', 'admin-configuracion', 'admin-auditoria']
+};
+
 class AppStore {
   constructor() {
     this.listeners = [];
@@ -109,7 +119,16 @@ class AppStore {
   // View Navigation
   setView(viewId) {
     this.currentView = viewId;
+    try { sessionStorage.setItem(VIEW_KEY, viewId); } catch { /* sin acceso a sessionStorage */ }
     this.notify();
+  }
+
+  /** Tras recargar: vuelve a la pantalla en la que se estaba, si existe para este rol. Sin aviso a los suscriptores. */
+  restoreSavedView() {
+    try {
+      const saved = sessionStorage.getItem(VIEW_KEY);
+      if (saved && (KNOWN_VIEWS[this.currentRole] || []).includes(saved)) this.currentView = saved;
+    } catch { /* sin acceso a sessionStorage */ }
   }
 
   // Pub/Sub Pattern

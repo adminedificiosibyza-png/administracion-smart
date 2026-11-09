@@ -118,6 +118,7 @@ class AppController {
     if (badge && !authService.isSuperadmin()) badge.style.display = 'none';
 
     store.setRole(authService.isSuperadmin() ? 'administradora' : 'propietario');
+    store.restoreSavedView();   // al recargar, vuelve a la misma pantalla (guardView corrige si ya no corresponde)
   }
 
   start() {

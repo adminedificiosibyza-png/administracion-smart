@@ -8,6 +8,15 @@ const ALLOWED_PROOF_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
 const MAX_PROOF_BYTES = 10 * 1024 * 1024; // mismo límite del bucket
 const METHODS = ['Transferencia bancaria', 'Yape', 'Plin', 'Efectivo', 'Otro'];
 const METHODS_REQUIRING_OPERATION = ['Transferencia bancaria', 'Yape', 'Plin'];
+// Motivos para condonar mora: una sola lista, igual para todos los edificios ("Otro" exige explicarlo)
+const WAIVER_REASONS = [
+  'Entrega reciente del departamento',
+  'Cobranza recién iniciada (el propietario aún no estaba informado)',
+  'Acuerdo con el propietario',
+  'Error en la cuota o en el registro del pago',
+  'Problema con el medio de pago (banco, Yape o Plin)',
+  'Otro'
+];
 
 // Modo local (demo): los archivos viven solo en memoria durante la sesión.
 // En Supabase se guardan en Storage y aquí no se usa.
@@ -26,6 +35,7 @@ function daysBetween(fromStr, toStr) {
 
 export const feeService = {
   METHODS,
+  WAIVER_REASONS,
   ALLOWED_PROOF_TYPES,
   MAX_PROOF_BYTES,
 
@@ -53,6 +63,7 @@ export const feeService = {
         ? Number(rule.fixed_amount || 0)
         : Math.round(fee.fee_amount * (Number(rule.rate_percent || 0) / 100) * daysLate * 100) / 100;
     }
+    if (fee.mora_waived) interest = 0;   // mora condonada: no se cobra
     const total = fee.fee_amount + interest;
     return {
       ...fee,
@@ -193,7 +204,7 @@ export const feeService = {
     const r2 = n => Math.round(n * 100) / 100;
     const s = {
       totalUnits: fees.length, countPaid: 0, countVerifying: 0, countPending: 0,
-      expected: 0, collected: 0, verifying: 0, balance: 0, moraInBalance: 0, moraCollected: 0
+      expected: 0, collected: 0, verifying: 0, balance: 0, moraInBalance: 0, moraCollected: 0, moraWaived: 0
     };
 
     fees.forEach(f => {
@@ -202,6 +213,7 @@ export const feeService = {
       s.expected += base;
       s.collected += paid != null ? Math.min(paid, base) : (f.status === 'PAGADO' ? base : 0);
       if (paid != null) s.moraCollected += Math.max(0, paid - base);
+      if (f.mora_waived) s.moraWaived += Number(f.mora_waived_amount) || 0;   // lo perdonado, aparte de lo cobrado
 
       if (f.status === 'PAGADO') {
         s.countPaid++;
@@ -217,7 +229,7 @@ export const feeService = {
       }
     });
 
-    ['expected', 'collected', 'verifying', 'balance', 'moraInBalance', 'moraCollected'].forEach(k => { s[k] = r2(s[k]); });
+    ['expected', 'collected', 'verifying', 'balance', 'moraInBalance', 'moraCollected', 'moraWaived'].forEach(k => { s[k] = r2(s[k]); });
     s.percentage = s.expected > 0 ? r2((s.collected / s.expected) * 100) : 0;
     return s;
   },
@@ -531,6 +543,22 @@ export const feeService = {
   /** Anula un pago (no se borra: queda marcado con su motivo). Solo con Supabase. */
   async voidPayment(paymentId, reason) {
     const { data, error } = await supabase.rpc('void_payment', { p_payment_id: paymentId, p_reason: reason });
+    if (error) throw new Error(error.message);
+    return data;
+  },
+
+  /** Condona por completo la mora de una cuota (queda en S/ 0). Con motivo; solo con Supabase. */
+  async waiveMora(feeId, reason) {
+    await this._requireSession();
+    const { data, error } = await supabase.rpc('waive_fee_mora', { p_fee_id: feeId, p_reason: reason });
+    if (error) throw new Error(error.message);
+    return data;
+  },
+
+  /** Deshace una condonación: la mora vuelve a calcularse. Con motivo; solo con Supabase. */
+  async restoreMora(feeId, reason) {
+    await this._requireSession();
+    const { data, error } = await supabase.rpc('restore_fee_mora', { p_fee_id: feeId, p_reason: reason });
     if (error) throw new Error(error.message);
     return data;
   },

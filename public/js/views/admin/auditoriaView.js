@@ -10,7 +10,8 @@ const PAGE = 100;
 const ACTION_LABELS = {
   CREAR_COMUNICADO: 'Comunicado creado', EDITAR_COMUNICADO: 'Comunicado editado', ELIMINAR_COMUNICADO: 'Comunicado eliminado',
   EDITAR_NORMAS: 'Normas editadas', PUBLICACION_COMUNICADO: 'Comunicado publicado',
-  CREAR_RESERVA_ADMIN: 'Reserva registrada por la administración'
+  CREAR_RESERVA_ADMIN: 'Reserva registrada por la administración',
+  CONDONAR_MORA: 'Mora condonada', REVERTIR_CONDONACION: 'Condonación de mora revertida', ELIMINAR_CUOTAS: 'Cuotas eliminadas'
 };
 const actionLabel = a => ACTION_LABELS[a] || String(a || '').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
 

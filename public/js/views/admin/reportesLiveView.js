@@ -70,6 +70,7 @@ function toCsv(buildingName, month, rows, summary) {
     [q('Cuota cobrada'), '', '', summary.collected.toFixed(2)].join(','),
     [q('Mora cobrada'), '', '', summary.moraCollected.toFixed(2)].join(','),
     [q('Mora por cobrar'), '', '', summary.moraInBalance.toFixed(2)].join(','),
+    [q('Mora condonada'), '', '', summary.moraWaived.toFixed(2)].join(','),
     [q('Saldo pendiente'), '', '', summary.balance.toFixed(2)].join(','),
     [q('% de cobranza'), '', '', summary.percentage.toFixed(2)].join(',')
   ];
@@ -121,6 +122,7 @@ export function renderAdminReportesLive() {
           <div class="stat-item"><span class="stat-label" style="color: var(--primary);">Cuota cobrada</span><span class="stat-value" style="color: var(--primary);">${formatCurrency(summary.collected)}</span></div>
           <div class="stat-item"><span class="stat-label">Mora cobrada</span><span class="stat-value">${formatCurrency(summary.moraCollected)}</span></div>
           <div class="stat-item"><span class="stat-label">Mora por cobrar</span><span class="stat-value">${formatCurrency(summary.moraInBalance)}</span></div>
+          <div class="stat-item"><span class="stat-label">Mora condonada</span><span class="stat-value">${formatCurrency(summary.moraWaived)}</span></div>
           <div class="stat-item"><span class="stat-label" style="color: var(--status-danger);">Saldo pendiente</span><span class="stat-value" style="color: var(--status-danger);">${formatCurrency(summary.balance)}</span></div>
           <div class="stat-item"><span class="stat-label">% de cobranza</span><span class="stat-value">${summary.percentage.toFixed(2)} %</span></div>
         </div>`;

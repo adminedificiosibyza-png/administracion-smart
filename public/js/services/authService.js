@@ -116,7 +116,7 @@ export const authService = {
   async signOut() {
     context = null;
     setErrorAudience(false);
-    try { sessionStorage.removeItem(ACTIVE_UNIT_KEY); } catch { /* sin acceso a sessionStorage */ }
+    try { sessionStorage.removeItem(ACTIVE_UNIT_KEY); sessionStorage.removeItem('sa_current_view'); } catch { /* sin acceso a sessionStorage */ }
     if (isSupabaseConnected()) await supabase.auth.signOut();
   },
 

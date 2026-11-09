@@ -1,5 +1,6 @@
 /* Supabase Client Integration & Fallback Layer */
 import { CONFIG } from './config.js';
+import { createAuthStorage } from './authStorage.js';
 import { friendlyError, connectionNotice, probeConnectivity } from './ui/errors.js';
 
 let supabaseClient = null;
@@ -52,7 +53,10 @@ async function systemFetch(input, init) {
 
 if (window.supabase) {
   try {
-    supabaseClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { global: { fetch: systemFetch } });
+    supabaseClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
+      global: { fetch: systemFetch },
+      auth: { storage: createAuthStorage(), persistSession: true, autoRefreshToken: true }   // dónde se guarda la sesión: ver authStorage.js
+    });
     console.log('✅ Supabase Client initialized');
   } catch (e) {
     console.warn('⚠️ Supabase SDK warning, operating in dynamic mock mode:', e.message);

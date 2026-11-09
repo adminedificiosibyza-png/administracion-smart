@@ -186,6 +186,7 @@ export async function exportFinancialReportPdf({ buildingName, periodText, rows,
     ['Cuota cobrada', money(summary.collected)],
     ['Mora cobrada', money(summary.moraCollected)],
     ['Mora por cobrar', money(summary.moraInBalance)],
+    ['Mora condonada', money(summary.moraWaived || 0)],
     ['Saldo pendiente', money(summary.balance)],
     ['% de cobranza', `${Number(summary.percentage).toFixed(2)} %`]
   ];
@@ -205,7 +206,7 @@ export async function exportFinancialReportPdf({ buildingName, periodText, rows,
                   cellPadding: { top: 0.5, bottom: 3, left: 2, right: 2 } },
     didParseCell: (d) => {
       // Sobre fondo azul oscuro el saldo pendiente va en coral claro para conservar el contraste
-      if (d.section === 'body' && d.column.index === 4) d.cell.styles.textColor = [255, 176, 166];
+      if (d.section === 'body' && d.column.index === 5) d.cell.styles.textColor = [255, 176, 166];
     },
     didDrawPage: (d) => { if (d.pageNumber > 1 && d.pageNumber !== doc.internal.getNumberOfPages()) drawCompactHeader(); }
   });
