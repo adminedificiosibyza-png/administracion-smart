@@ -23,7 +23,7 @@ function renderContent(container, { intro, categories }, buildingName, ctx = nul
     ${categories.length ? `
     <div style="margin-bottom: 2rem;">
       ${categories.map((cat, idx) => `
-        <div class="accordion-item ${idx === 0 ? 'expanded' : ''}" data-cat-idx="${idx}">
+        <div class="accordion-item" data-cat-idx="${idx}">
           <div class="accordion-header">
             <span style="display: flex; align-items: center; gap: 0.6rem; font-size: 1.05rem;">
               <i data-lucide="shield-check" style="color: var(--primary);"></i> ${esc(cat.category)}
