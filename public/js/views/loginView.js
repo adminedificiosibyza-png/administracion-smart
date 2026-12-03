@@ -15,7 +15,8 @@ export function renderLogin(root, onSuccess) {
       <form id="login-form" novalidate>
         <div class="form-group">
           <label class="form-label" for="login-user">Usuario</label>
-          <input type="text" id="login-user" class="form-control" autocomplete="username"
+          <input type="text" id="login-user" class="form-control input-upper" autocomplete="username"
+                 autocapitalize="characters" autocorrect="off" spellcheck="false"
                  placeholder="Su nombre completo" autofocus required>
           <span class="login-hint">Escriba su nombre completo, como se lo entregó la administración.</span>
         </div>
@@ -50,6 +51,16 @@ export function renderLogin(root, onSuccess) {
   const $ = id => root.querySelector(id);
   const errorBox = $('#login-error');
   const showError = msg => { errorBox.textContent = msg || ''; errorBox.hidden = !msg; };
+
+  // El usuario siempre se escribe en mayúsculas (el ingreso no distingue mayúsculas, pero así coincide con lo que entregó la administración)
+  $('#login-user').addEventListener('input', (e) => {
+    const input = e.target;
+    const upper = input.value.toLocaleUpperCase('es-PE');
+    if (upper === input.value) return;
+    const pos = input.selectionStart;        // se conserva la posición del cursor al corregir en medio del texto
+    input.value = upper;
+    input.setSelectionRange(pos, pos);
+  });
 
   $('#login-toggle').addEventListener('click', () => {
     const input = $('#login-pass');

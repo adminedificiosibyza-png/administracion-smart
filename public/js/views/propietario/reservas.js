@@ -52,6 +52,14 @@ function to12h(t) {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Selector de área (solo si el edificio tiene más de una)
+const areaSelectHTML = (areas, area) => `
+  <div class="form-group">
+    <label class="form-label" for="area-select">Área común</label>
+    <select id="area-select" class="form-select">
+      ${areas.map(a => `<option value="${a.id}" ${a.id === area.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
+    </select>
+  </div>`;
 export async function renderPropietarioReservas() {
   const user = await authService.getCurrentUser();
   const live = isSupabaseConnected() && !!authService.getContext();
@@ -164,25 +172,25 @@ export async function renderPropietarioReservas() {
       </div>
 
       <!-- Área común -->
-      <div class="card" style="margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-        <div style="width: 120px; height: 90px; border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; color: var(--primary);">
-          ${area.image_url
-            ? `<img src="${esc(area.image_url)}" alt="${esc(area.name)}" style="width: 100%; height: 100%; object-fit: cover;">`
-            : '<i data-lucide="umbrella" style="width: 36px; height: 36px;"></i>'}
+      ${area.image_url ? `
+      <div class="card area-cover">
+        <div class="area-cover-media">
+          <img src="${esc(area.image_url)}" alt="${esc(area.name)}" style="object-position: ${Number(area.image_focus_x ?? 50)}% ${Number(area.image_focus_y ?? 40)}%;">
+          <div class="area-cover-caption">
+            <h3>${esc(area.name)}</h3>
+            ${area.description ? `<p>${esc(area.description)}</p>` : ''}
+          </div>
         </div>
-        <div style="flex: 1; min-width: 200px;">
-          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">${esc(area.name)}</h3>
-          <p style="font-size: 0.85rem;">${esc(area.description || '')}</p>
+        ${areas.length > 1 ? `<div class="area-cover-select">${areaSelectHTML(areas, area)}</div>` : ''}
+      </div>` : `
+      <div class="card area-hero">
+        <div class="area-hero-media"><i data-lucide="umbrella" style="width: 36px; height: 36px;"></i></div>
+        <div class="area-hero-body">
+          <h3>${esc(area.name)}</h3>
+          ${area.description ? `<p>${esc(area.description)}</p>` : ''}
+          ${areas.length > 1 ? areaSelectHTML(areas, area) : ''}
         </div>
-        ${areas.length > 1 ? `
-        <div class="form-group" style="margin: 0; min-width: 220px;">
-          <label class="form-label" for="area-select">Área común</label>
-          <select id="area-select" class="form-select">
-            ${areas.map(a => `<option value="${a.id}" ${a.id === area.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
-          </select>
-        </div>` : ''}
-      </div>
-
+      </div>`}
       <!-- Horarios de uso (los de esta área) -->
       <div class="schedule-notice" style="margin-bottom: 1.5rem;">
         <h3><i data-lucide="clock"></i> Horario de uso — ${esc(area.name)}</h3>

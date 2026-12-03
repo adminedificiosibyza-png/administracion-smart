@@ -6,6 +6,44 @@ const pad = n => String(n).padStart(2, '0');
 const hhmm = v => String(v || '').slice(0, 5);   // '08:00:00' -> '08:00'
 const rpcError = e => new Error(e.message || 'No se pudo completar la operación.');
 
+const PHOTO_BUCKET = 'areas-comunes';   // privado: las fotos se muestran con enlaces temporales
+const PHOTO_MAX_SIDE = 1600;
+
+/** Reduce la foto en el navegador antes de subirla (lado mayor 1600 px, JPEG). */
+async function shrinkPhoto(file) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Elija una foto en formato JPG, PNG o WebP.');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); } catch { throw new Error('No se pudo leer la imagen. Pruebe con otra foto.'); }
+    const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff';                       // fondo blanco para PNG con transparencia
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+    if (!blob) throw new Error('No se pudo preparar la imagen. Pruebe con otra foto.');
+    return blob;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Pone en cada área un enlace temporal a su foto (si tiene). Si algo falla, el área se muestra sin foto. */
+async function signAreaPhotos(areas) {
+  const paths = areas.map(a => a.image_path).filter(Boolean);
+  const urls = new Map();
+  if (paths.length) {
+    const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
+    (data || []).forEach(d => { if (d.signedUrl) urls.set(d.path, d.signedUrl); });
+  }
+  return areas.map(a => ({ ...a, image_url: urls.get(a.image_path) || null }));
+}
+
 /**
  * Proveedor para la pantalla de reservas del propietario.
  * Hereda toda la lógica de horarios del servicio local (getDayStatus, validateRange, ...) y solo
@@ -28,6 +66,7 @@ export const liveReservations = Object.assign(Object.create(reservationService),
         weekend: { open: hhmm(a.weekend_open), close: hhmm(a.weekend_close) }
       }
     }));
+    this._areas = await signAreaPhotos(this._areas);
     return this._areas;
   },
 
@@ -131,9 +170,36 @@ export const reservationAdminApi = {
     return data;
   },
 
-  async deleteArea(id) {
+  async deleteArea(id, imagePath = null) {
     const { error } = await supabase.rpc('delete_common_area', { p_area_id: id });
     if (error) throw rpcError(error);
+    if (imagePath) await supabase.storage.from(PHOTO_BUCKET).remove([imagePath]);
+  },
+
+  /** Sube la foto del área (reducida), la asigna y borra la anterior. */
+  async setAreaPhoto({ buildingId, areaId, file }) {
+    const blob = await shrinkPhoto(file);
+    const path = `${buildingId}/${areaId}/${Date.now()}.jpg`;
+    const up = await supabase.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) throw new Error(`No se pudo subir la foto: ${up.error.message}`);
+    const { data: oldPath, error } = await supabase.rpc('set_common_area_image', { p_area_id: areaId, p_path: path });
+    if (error) {
+      await supabase.storage.from(PHOTO_BUCKET).remove([path]);   // sin archivos huérfanos
+      throw rpcError(error);
+    }
+    if (oldPath) await supabase.storage.from(PHOTO_BUCKET).remove([oldPath]);
+  },
+
+  /** Guarda qué parte de la foto se ve (punto de enfoque, 0 a 100 en cada eje). */
+  async setAreaFocus(areaId, x, y) {
+    const { error } = await supabase.rpc('set_common_area_focus', { p_area_id: areaId, p_x: Math.round(x), p_y: Math.round(y) });
+    if (error) throw rpcError(error);
+  },
+
+  async removeAreaPhoto(areaId) {
+    const { data: oldPath, error } = await supabase.rpc('set_common_area_image', { p_area_id: areaId, p_path: null });
+    if (error) throw rpcError(error);
+    if (oldPath) await supabase.storage.from(PHOTO_BUCKET).remove([oldPath]);
   },
 
   async listReservations(buildingId) {
