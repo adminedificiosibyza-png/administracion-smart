@@ -22,6 +22,7 @@ import { renderAdminAreas } from './views/admin/areasAdminView.js';
 import { renderAdminReservasLive } from './views/admin/reservasAdminLiveView.js';
 import { reservationAdminApi } from './services/reservationLive.js';
 import { activeBuilding, GLOBAL_ADMIN_VIEWS } from './services/activeBuilding.js';
+import { announcementService } from './services/announcementService.js';
 
 // Import Views
 import { renderPropietarioDashboard } from './views/propietario/dashboard.js';
@@ -133,6 +134,8 @@ class AppController {
     this.navigatingBack = false;
     this.trackHistory();
     document.getElementById('btn-back')?.addEventListener('click', () => this.goBack());
+    // Al abrir un comunicado se actualiza el número de no leídos del menú (sin volver a dibujar la pantalla)
+    window.addEventListener('announcements:read', () => { this.renderSidebarNav().catch(() => {}); });
     document.getElementById('sidebar-building-card')?.addEventListener('click', (e) => { e.stopPropagation(); this.openBuildingSwitcher(e.currentTarget); });
 
     this.updateDataSourceBadge();
@@ -574,8 +577,23 @@ class AppController {
     }
     this.livePending = pendingCount;
     this.updateBell();
-    const countBadge = item => (item.id === 'admin-reservas' && pendingCount > 0)
-      ? `<span class="nav-counter">${pendingCount}</span>` : '';
+
+    // Comunicados sin leer del propietario (del edificio de su departamento activo)
+    let unreadCount = 0;
+    const activeUnit = role === 'propietario' && live ? authService.getActiveAssignment() : null;
+    if (activeUnit) {
+      try { unreadCount = await announcementService.countUnread(activeUnit.building_id); } catch { unreadCount = 0; }
+    }
+    const unreadChanged = unreadCount !== (this.ownerUnread || 0);
+    this.ownerUnread = unreadCount;
+
+    const countBadge = item => {
+      if (item.id === 'admin-reservas' && pendingCount > 0) return `<span class="nav-counter">${pendingCount}</span>`;
+      if (item.id === 'propietario-comunicados' && unreadCount > 0) {
+        return `<span class="nav-counter nav-counter-alert" title="Comunicados sin leer">${unreadCount > 9 ? '9+' : unreadCount}</span>`;
+      }
+      return '';
+    };
     const demoTag = item => (live && item.demo) ? '<span class="nav-tag" title="Esta pantalla todavía muestra datos de ejemplo">demo</span>' : '';
 
     nav.innerHTML = items.map(item => item.section
@@ -598,6 +616,7 @@ class AppController {
     });
 
     if (window.lucide) window.lucide.createIcons();
+    if (unreadChanged) this.renderMobileBottomNav();   // el número también va en la barra inferior del celular
   }
 
   renderMobileBottomNav() {
@@ -642,7 +661,8 @@ class AppController {
 
     nav.innerHTML = items.map(item => `
       <div class="mobile-nav-item ${store.currentView === item.id ? 'active' : ''}" data-view="${item.id}">
-        <i data-lucide="${item.icon}"></i>
+        <i data-lucide="${item.icon}"></i>${(item.id === 'propietario-comunicados' && this.ownerUnread > 0)
+          ? `<span class="mobile-nav-badge" aria-label="${this.ownerUnread} sin leer">${this.ownerUnread > 9 ? '9+' : this.ownerUnread}</span>` : ''}
         <span>${item.label}${(item.id === 'admin-reservas' && !isSupabaseConnected() && reservationService.getPendingCount() > 0) ? ` (${reservationService.getPendingCount()})` : ''}</span>
       </div>
     `).join('');

@@ -31,6 +31,40 @@ export const announcementService = {
     return data || [];
   },
 
+  // ---------- Lectura de comunicados (por persona) ----------
+
+  /** Comunicados publicados del edificio que la persona con sesión aún no abrió. */
+  async countUnread(buildingId) {
+    const { data, error } = await supabase.rpc('count_unread_announcements', { p_building_id: buildingId });
+    if (error) throw new Error(error.message);
+    return Number(data) || 0;
+  },
+
+  /** Ids de los comunicados (de la lista dada) que la persona ya abrió. */
+  async loadMyReads(ids) {
+    if (!ids.length) return new Set();
+    const { data, error } = await supabase.from('announcement_reads').select('announcement_id').in('announcement_id', ids);
+    if (error) throw new Error(`No se pudo saber qué comunicados ya leyó: ${error.message}`);
+    return new Set((data || []).map(r => r.announcement_id));
+  },
+
+  async markRead(announcementId) {
+    const { error } = await supabase.rpc('mark_announcement_read', { p_announcement_id: announcementId });
+    if (error) throw new Error(error.message);
+  },
+
+  async markAllRead(buildingId) {
+    const { error } = await supabase.rpc('mark_all_announcements_read', { p_building_id: buildingId });
+    if (error) throw new Error(error.message);
+  },
+
+  /** Administración: { id -> { readers, audience } } de los comunicados del edificio. */
+  async loadReadStats(buildingId) {
+    const { data, error } = await supabase.rpc('get_announcement_read_stats', { p_building_id: buildingId });
+    if (error) throw new Error(error.message);
+    return new Map((data || []).map(r => [r.announcement_id, { readers: r.readers, audience: r.audience }]));
+  },
+
   validateFile(file) {
     if (!file) return null;
     if (!ALLOWED_TYPES.includes(file.type)) return 'El adjunto debe ser PDF, JPG, PNG o WEBP.';

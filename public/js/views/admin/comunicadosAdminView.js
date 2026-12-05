@@ -18,11 +18,15 @@ export function renderAdminComunicados() {
   if (live() && !building) return container;
 
   let items = [];
+  let readStats = new Map();   // id -> { readers, audience }: cuántas personas abrieron cada comunicado
 
   async function load() {
     container.innerHTML = '<div class="card"><p>Cargando comunicados...</p></div>';
     try {
       items = live() ? await announcementService.loadForBuilding(building.id) : announcementService.getAllAnnouncements();
+      if (live()) {
+        try { readStats = await announcementService.loadReadStats(building.id); } catch { readStats = new Map(); }   // sin datos: no se muestra
+      }
       render();
     } catch (err) {
       container.innerHTML = `<div class="card"><p class="form-error">${esc(err.message)}</p></div>`;
@@ -46,6 +50,7 @@ export function renderAdminComunicados() {
               <div>
                 <span class="badge badge-building">${esc(ann.category)}</span>
                 <span class="badge ${ann.is_published ? 'badge-success' : 'badge-neutral'}" style="margin-left:0.5rem;">${ann.is_published ? 'PUBLICADO' : 'BORRADOR'}</span>
+                ${ann.is_published && readStats.has(ann.id) ? `<span class="badge badge-info" style="margin-left:0.5rem;" title="Personas con departamento activo en el edificio que ya abrieron este comunicado"><i data-lucide="eye" style="width: 13px; height: 13px;"></i> Leído por ${readStats.get(ann.id).readers} de ${readStats.get(ann.id).audience}</span>` : ''}
               </div>
               <span style="font-size:0.8rem; color: var(--text-dim);"><i data-lucide="calendar"></i> ${formatDate(ann.date)}</span>
             </div>

@@ -857,3 +857,37 @@
 .photo-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .photo-frame-wide { width: 100%; aspect-ratio: 5 / 1; }
 .photo-frame-phone { width: min(100%, 320px); aspect-ratio: 2.1 / 1; }
+/* ---------- Comunicados: contador de no leídos y tarjetas (propietario) ---------- */
+.nav-counter-alert { background: var(--status-danger); }
+.mobile-nav-badge {
+  position: absolute; top: 4px; left: 50%; margin-left: 4px;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--status-danger); color: #fff; font-size: 0.66rem; font-weight: 700; line-height: 18px; text-align: center;
+  box-shadow: 0 0 0 2px #fff;   /* aro blanco, como el globito de WhatsApp */
+}
+.ann-summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border-color); font-size: 0.9rem; }
+.ann-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.ann-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; }
+.ann-card.unread { border-left-color: var(--primary); background: var(--primary-soft); }
+.ann-head { width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.95rem 1.1rem; background: none; border: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.ann-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: transparent; }
+.ann-card.unread .ann-dot { background: var(--primary); }
+.ann-head-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.ann-meta { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.ann-new { background: var(--primary); color: #fff; }
+.ann-date { font-size: 0.78rem; color: var(--text-dim); display: inline-flex; align-items: center; gap: 0.25rem; }
+.ann-date svg { width: 13px; height: 13px; }
+.ann-title { font-size: 1.02rem; font-weight: 500; color: var(--text-main); }
+.ann-card.unread .ann-title { font-weight: 800; }
+.ann-chevron { flex-shrink: 0; color: var(--text-dim); transition: transform 0.2s; }
+.ann-card.open .ann-chevron { transform: rotate(180deg); }
+.ann-body { padding: 0 1.1rem 1rem 2.55rem; }
+.ann-body p { font-size: 0.95rem; line-height: 1.6; color: var(--text-muted); white-space: pre-line; margin: 0; }
+.ann-attach { padding-top: 0.75rem; margin-top: 0.75rem; border-top: 1px solid var(--border-color); }
+@media (max-width: 700px) {
+  .ann-head { padding: 0.8rem 0.9rem; gap: 0.6rem; }
+  .ann-title { font-size: 0.95rem; }
+  .ann-body { padding: 0 0.9rem 0.9rem 0.9rem; }
+  .ann-body p { font-size: 0.9rem; }
+  .ann-summary .btn { width: 100%; justify-content: center; }
+}
