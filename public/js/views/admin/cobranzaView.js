@@ -2,6 +2,7 @@
 import { store } from '../../store.js';
 import { feeService } from '../../services/feeService.js';
 import { activeBuilding } from '../../services/activeBuilding.js';
+import { authService } from '../../services/authService.js';
 import { alertDialog, confirmDialog, promptDialog } from '../../ui/dialog.js';
 import { openAppModal } from '../../ui/credentials.js';
 import { isSupabaseConnected } from '../../supabaseClient.js';
@@ -32,6 +33,8 @@ export function renderAdminCobranza() {
 
   const container = document.createElement('div');
   container.className = 'fade-in';
+  // Solo consulta: se ve todo, sin botones que registren, suban, anulen o cambien algo (la base también lo impide)
+  const readOnly = authService.isViewer();
 
   /* ---------------- datos derivados ---------------- */
 
@@ -90,12 +93,12 @@ export function renderAdminCobranza() {
             ? `<span class="badge badge-info" title="${esc(fee.mora_waiver_reason || '')}">Mora condonada</span>
                <div class="cell-note">Se condonaron ${formatCurrency(fee.mora_waived_amount)}</div>
                ${fee.mora_waiver_reason ? `<div class="cell-note" style="white-space: normal; max-width: 150px; margin: 0.15rem auto 0; line-height: 1.25;">${esc(fee.mora_waiver_reason)}</div>` : ''}
-               <button type="button" class="btn btn-outline btn-sm btn-deshacer-condonacion" data-fee-id="${esc(fee.id)}" style="padding: 0.1rem 0.45rem; font-size: 0.7rem; margin-top: 0.25rem;">Deshacer</button>`
+               ${readOnly ? '' : `<button type="button" class="btn btn-outline btn-sm btn-deshacer-condonacion" data-fee-id="${esc(fee.id)}" style="padding: 0.1rem 0.45rem; font-size: 0.7rem; margin-top: 0.25rem;">Deshacer</button>`}`
             : (fee.interest_amount > 0 ? `<span style="color: var(--status-danger); font-weight: 700;">${formatCurrency(fee.interest_amount)}</span>` : formatCurrency(0))}</td>
           <td><strong>${formatCurrency(fee.total_amount)}</strong></td>
           <td>${paidSoFar > 0 ? `<strong style="color: var(--primary);">${formatCurrency(paidSoFar)}</strong>` : '<span style="color: var(--text-dim);">—</span>'}</td>
           <td><strong style="${unpaid ? 'color: var(--status-danger); font-size: 1rem;' : 'color: var(--text-dim);'}">${formatCurrency(balance)}</strong></td>
-          <td>
+          ${readOnly ? '' : `<td>
             <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
               ${unpaid
                 ? `<button class="btn btn-primary btn-sm btn-registrar-pago-row" data-unit-code="${esc(fee.unit_code)}">
@@ -107,7 +110,7 @@ export function renderAdminCobranza() {
                     <i data-lucide="hand-heart"></i> Condonar mora
                   </button>` : ''}
             </div>
-          </td>
+          </td>`}
           <td style="text-align: center; white-space: nowrap;">
             <button class="btn-eye ${validCount ? 'has-payments' : ''}" data-fee-id="${esc(fee.id)}"
                     ${feePayments.length ? '' : 'disabled'}
@@ -148,17 +151,17 @@ export function renderAdminCobranza() {
     container.innerHTML = `
       <div class="card" style="margin-bottom: 1.5rem;">
         <div class="card-header">
-          <h2 class="card-title"><i data-lucide="dollar-sign"></i> Listado y Registro de Cobranza</h2>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <h2 class="card-title"><i data-lucide="dollar-sign"></i> ${readOnly ? 'Listado de Cobranza' : 'Listado y Registro de Cobranza'}</h2>
+          ${readOnly ? '<span class="badge badge-building"><i data-lucide="eye"></i> Solo consulta</span>' : `<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <button class="btn btn-outline btn-sm" id="btn-generate-fees">
               <i data-lucide="calendar-plus"></i> Generar cuotas del mes
             </button>
             <button class="btn btn-primary btn-sm" id="btn-open-payment-modal">
               <i data-lucide="plus-circle"></i> Registrar Pago Manual
             </button>
-          </div>
+          </div>`}
         </div>
-        <p>Control de cuotas mensuales, cobranza y registro de depósitos / transferencias con su comprobante.</p>
+        <p>${readOnly ? 'Cuotas mensuales y cobranza, con el detalle de cada pago y su comprobante.' : 'Control de cuotas mensuales, cobranza y registro de depósitos / transferencias con su comprobante.'}</p>
 
         <!-- Filtros: período, búsqueda y estado -->
         <div class="cobranza-filters">
@@ -207,7 +210,7 @@ export function renderAdminCobranza() {
                 <th>Total</th>
                 <th>Pagado</th>
                 <th>Saldo</th>
-                <th>Registrar</th>
+                ${readOnly ? '' : '<th>Registrar</th>'}
                 <th>Pagos</th>
               </tr>
             </thead>
@@ -308,14 +311,14 @@ export function renderAdminCobranza() {
             <p style="margin-bottom: 0.75rem;">
               ${esc((activeBuildings().find(b => b.id === ui.building) || {}).name || 'Este edificio')} todavía no tiene cuotas generadas.
             </p>
-            <p style="font-size: 0.9rem; color: var(--text-muted);">
+            <p style="font-size: 0.9rem; color: var(--text-muted);" ${readOnly ? 'hidden' : ''}>
               Las cuotas se crean para los departamentos del edificio. Si el edificio es nuevo y aún no tiene departamentos,
               primero hay que cargarlos; después podrá usar "Generar cuotas del mes".
             </p>` : `
             <p style="margin-bottom: 0.75rem;">No hay cuotas para mostrar.</p>
-            <p style="font-size: 0.9rem; color: var(--text-muted);">Use "Generar cuotas del mes" para crearlas.</p>`}
+            <p style="font-size: 0.9rem; color: var(--text-muted);" ${readOnly ? 'hidden' : ''}>Use "Generar cuotas del mes" para crearlas.</p>`}
           <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-            <button class="btn btn-primary btn-sm" id="btn-generate-fees"><i data-lucide="calendar-plus"></i> Generar cuotas del mes</button>
+            ${readOnly ? '' : '<button class="btn btn-primary btn-sm" id="btn-generate-fees"><i data-lucide="calendar-plus"></i> Generar cuotas del mes</button>'}
             <button class="btn btn-outline btn-sm" id="btn-retry-load">Reintentar</button>
           </div>
         </div>`;
@@ -337,6 +340,7 @@ export function renderAdminCobranza() {
   /* ---------------- condonar mora ---------------- */
 
   function openWaiveModal(fee) {
+    if (readOnly) return;
     const days = Number(fee.days_late) || 0;
     const modal = openAppModal('<i data-lucide="hand-heart" style="color: var(--primary);"></i> Condonar mora', `
       <p style="font-size: 0.9rem; margin-bottom: 1rem;">Dpto <strong>${esc(fee.unit_code)}</strong> · ${esc(fee.owner_name)} · ${esc(fee.period)}</p>
@@ -381,6 +385,7 @@ export function renderAdminCobranza() {
   }
 
   async function undoWaiver(fee) {
+    if (readOnly) return;
     const reason = await promptDialog({
       title: 'Deshacer condonación',
       message: `La mora de ${fee.period} del Dpto ${fee.unit_code} volverá a calcularse (se había condonado ${formatCurrency(fee.mora_waived_amount)}). Escriba el motivo (obligatorio).`,
@@ -399,6 +404,7 @@ export function renderAdminCobranza() {
   /* ---------------- modal: generar cuotas del mes ---------------- */
 
   function openGenerateModal() {
+    if (readOnly) return;
     const modalOverlay = document.getElementById('modal-container');
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
@@ -489,6 +495,7 @@ export function renderAdminCobranza() {
   /* ---------------- modal: registrar pago ---------------- */
 
   function openPaymentModal(defaultUnitCode) {
+    if (readOnly) return;
     const modalOverlay = document.getElementById('modal-container');
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
@@ -753,7 +760,7 @@ export function renderAdminCobranza() {
     const modalOverlay = document.getElementById('modal-container');
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
-    const canVoid = isSupabaseConnected();
+    const canVoid = isSupabaseConnected() && !readOnly;
     const list = paymentsFor(fee).slice().sort((a, b) => String(a.registered_at).localeCompare(String(b.registered_at)));
     const paid = paidFor(fee);
 
@@ -794,7 +801,9 @@ export function renderAdminCobranza() {
                   ? `<span class="badge badge-danger">Anulado</span><div class="cell-note">${esc(reason ? '[ANULADO' + reason : '')}</div>`
                   : '<span class="badge badge-success">Válido</span>'}</td>
                 <td style="text-align:right; white-space:nowrap;">
-                  <button class="btn btn-outline btn-sm" data-act="proof" data-id="${esc(p.id)}"><i data-lucide="paperclip"></i> ${p.proof_file_path ? 'Comprobante' : 'Adjuntar'}</button>
+                  ${(readOnly && !p.proof_file_path)
+                    ? '<span class="cell-note">Sin comprobante</span>'
+                    : `<button class="btn btn-outline btn-sm" data-act="proof" data-id="${esc(p.id)}"><i data-lucide="paperclip"></i> ${p.proof_file_path ? 'Comprobante' : 'Adjuntar'}</button>`}
                   ${canVoid && !voided ? `<button class="btn btn-outline btn-sm" data-act="void" data-id="${esc(p.id)}" style="color: var(--status-danger);"><i data-lucide="ban"></i> Anular</button>` : ''}
                 </td>
               </tr>`;
@@ -809,6 +818,7 @@ export function renderAdminCobranza() {
       const payment = data.payments.find(p => String(p.id) === btn.dataset.id);
       if (!payment) return;
       if (btn.dataset.act === 'proof') { openProofModal(payment, fee); return; }
+      if (readOnly) return;
 
       const reason = await promptDialog({
         title: 'Anular pago',
@@ -859,10 +869,10 @@ export function renderAdminCobranza() {
       <div style="display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem;">
         ${backFee ? '<button type="button" class="btn btn-secondary btn-sm" id="proof-back"><i data-lucide="arrow-left"></i> Volver a los pagos</button>' : ''}
         <span id="proof-actions"></span>
-        <label class="btn btn-outline btn-sm" for="proof-replace-input">
+        ${readOnly ? '' : `<label class="btn btn-outline btn-sm" for="proof-replace-input">
           <i data-lucide="upload"></i> ${payment.proof_file_path ? 'Reemplazar comprobante' : 'Adjuntar comprobante'}
         </label>
-        <input type="file" id="proof-replace-input" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" hidden>
+        <input type="file" id="proof-replace-input" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" hidden>`}
       </div>
     `;
     if (window.lucide) window.lucide.createIcons();
@@ -873,7 +883,7 @@ export function renderAdminCobranza() {
       openPaymentsModal(freshFee);
     });
 
-    document.getElementById('proof-replace-input').addEventListener('change', async (e) => {
+    document.getElementById('proof-replace-input')?.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const err = feeService.validateProofFile(file);

@@ -1,6 +1,7 @@
 /* Reporte financiero mensual del edificio activo (datos reales) con exportación a CSV */
 import { feeService } from '../../services/feeService.js';
 import { activeBuilding } from '../../services/activeBuilding.js';
+import { authService } from '../../services/authService.js';
 import { periodLabel } from '../../mockData.js';
 import { formatCurrency, formatDate } from '../../config.js';
 import { exportFinancialReportPdf } from '../../services/reportPdf.js';
@@ -102,7 +103,7 @@ export function renderAdminReportesLive() {
     const months = [...new Set(fees.map(f => f.period_month))].sort().reverse();
     if (!months.length) {
       container.innerHTML = `<div class="card" style="text-align:center; color: var(--text-dim);">
-        Este edificio aún no tiene cuotas generadas. Genere un mes desde "Listado de Cobranza" para ver su reporte.</div>`;
+        Este edificio aún no tiene cuotas generadas.${authService.isViewer() ? '' : ' Genere un mes desde "Listado de Cobranza" para ver su reporte.'}</div>`;
       return;
     }
     let month = feeService.getDefaultPeriod(fees);

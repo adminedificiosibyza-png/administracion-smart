@@ -4,6 +4,7 @@ import { feeService } from '../../services/feeService.js';
 import { buildingService } from '../../services/buildingService.js';
 import { reservationService } from '../../services/reservationService.js';
 import { activeBuilding } from '../../services/activeBuilding.js';
+import { authService } from '../../services/authService.js';
 import { isSupabaseConnected } from '../../supabaseClient.js';
 import { periodLabel } from '../../mockData.js';
 import { formatCurrency, formatDate } from '../../config.js';
@@ -38,7 +39,7 @@ function heroHTML(subtitleHTML) {
         <h2>Panel de Gestión Administrativa</h2>
         <p>${subtitleHTML}</p>
       </div>
-      <span class="badge badge-building"><i data-lucide="shield"></i> Modo Administradora</span>
+      <span class="badge badge-building"><i data-lucide="shield"></i> ${authService.isViewer() ? 'Solo consulta' : 'Modo Administradora'}</span>
     </div>`;
 }
 
@@ -272,7 +273,7 @@ async function fillLiveDashboard(container) {
       (monthFees.length ? '' : `
         <div class="card notice-card" style="margin: -0.75rem 0 1.5rem;">
           <p style="color: var(--text-main);">No hay cuotas registradas para <strong>${esc(label)}</strong>; por eso los valores están en cero.
-          Puede generarlas desde el Listado de Cobranza.</p>
+          ${authService.isViewer() ? '' : 'Puede generarlas desde el Listado de Cobranza.'}</p>
         </div>`);
 
     container.querySelector('#dash-month-chart').innerHTML = monthChartHTML(s, label);

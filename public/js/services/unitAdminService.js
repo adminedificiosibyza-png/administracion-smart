@@ -53,6 +53,7 @@ export const unitAdminService = {
       .from('user_profiles')
       .select('id, full_name, is_active, role')
       .neq('role', 'superadmin')
+      .neq('role', 'consulta')
       .eq('is_active', true)
       .order('full_name')
       .range(0, 999);

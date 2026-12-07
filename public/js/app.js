@@ -21,7 +21,7 @@ import { renderAdminNormas } from './views/admin/normasAdminView.js';
 import { renderAdminAreas } from './views/admin/areasAdminView.js';
 import { renderAdminReservasLive } from './views/admin/reservasAdminLiveView.js';
 import { reservationAdminApi } from './services/reservationLive.js';
-import { activeBuilding, GLOBAL_ADMIN_VIEWS } from './services/activeBuilding.js';
+import { activeBuilding, GLOBAL_ADMIN_VIEWS, VIEWER_VIEWS } from './services/activeBuilding.js';
 import { announcementService } from './services/announcementService.js';
 
 // Import Views
@@ -118,7 +118,7 @@ class AppController {
     const badge = document.getElementById('data-source-badge');
     if (badge && !authService.isSuperadmin()) badge.style.display = 'none';
 
-    store.setRole(authService.isSuperadmin() ? 'administradora' : 'propietario');
+    store.setRole((authService.isSuperadmin() || authService.isViewer()) ? 'administradora' : 'propietario');
     store.restoreSavedView();   // al recargar, vuelve a la misma pantalla (guardView corrige si ya no corresponde)
   }
 
@@ -176,6 +176,10 @@ class AppController {
     }
     if (!isSupabaseConnected() || store.currentRole !== 'administradora') return;
     const view = store.currentView;
+    if (authService.isViewer() && !VIEWER_VIEWS.includes(view)) {
+      store.currentView = 'admin-home';
+      return;
+    }
     if (view.startsWith('admin-') && !GLOBAL_ADMIN_VIEWS.includes(view) && !activeBuilding.get()) {
       store.currentView = 'admin-home';
     }
@@ -365,7 +369,7 @@ class AppController {
   updateBell() {
     // La campanita es solo de administración (avisa de reservas pendientes); el propietario no la ve
     const bell = document.getElementById('notifications-btn');
-    if (bell) bell.hidden = store.currentRole !== 'administradora';
+    if (bell) bell.hidden = store.currentRole !== 'administradora' || authService.isViewer();
     const dot = document.querySelector('#notifications-btn .notification-dot');
     if (!dot) return;
     // Con Supabase el conteo real lo calcula renderSidebarNav; en demostración sale de los datos locales
@@ -495,7 +499,7 @@ class AppController {
       if (role === 'administradora') {
         avatar.textContent = live ? initials : 'ADM';
         nameEl.textContent = live ? user.name : 'Administración PARKE10';
-        roleEl.textContent = live ? 'Superadministrador' : 'Administradora del Edificio';
+        roleEl.textContent = live ? (authService.isViewer() ? 'Solo consulta' : 'Superadministrador') : 'Administradora del Edificio';
       } else {
         avatar.textContent = initials || 'CM';
         nameEl.textContent = user.name;
@@ -566,9 +570,14 @@ class AppController {
       ];
     }
 
+    // Solo consulta: el menú se limita a sus pantallas (sin configuración global)
+    if (authService.isViewer()) {
+      items = items.filter(i => (i.section ? !/global/i.test(i.section) : VIEWER_VIEWS.includes(i.id)));
+    }
+
     // Solicitudes de reserva pendientes: reales con Supabase (del edificio activo), de ejemplo en demostración
     let pendingCount = 0;
-    if (role === 'administradora') {
+    if (role === 'administradora' && !authService.isViewer()) {
       if (!live) {
         pendingCount = reservationService.getPendingCount();
       } else if (activeBuilding.get()) {
@@ -657,6 +666,11 @@ class AppController {
         { id: 'admin-reportes', label: 'Reportes', icon: 'file-text' },
         { id: 'admin-configuracion', label: 'Config', icon: 'settings' }
       ];
+    }
+
+    if (authService.isViewer()) {
+      items = items.filter(i => VIEWER_VIEWS.includes(i.id));
+      if (activeBuilding.isInside(store.currentView)) items.push({ id: 'admin-reportes', label: 'Reporte', icon: 'file-text' });
     }
 
     nav.innerHTML = items.map(item => `

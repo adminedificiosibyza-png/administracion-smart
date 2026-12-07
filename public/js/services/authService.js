@@ -57,6 +57,11 @@ export const authService = {
     return !!(context && context.is_superadmin);
   },
 
+  /** Cuenta de solo consulta (contabilidad): ve el portal de administración sin poder modificar nada. */
+  isViewer() {
+    return !!(context && context.is_viewer);
+  },
+
   /**
    * Inicia sesión con usuario (nombre completo) o correo + contraseña.
    * Mensaje genérico a propósito: no revela si el usuario existe.
@@ -143,7 +148,7 @@ export const authService = {
       return {
         id: context.user_id,
         name: context.full_name,
-        role: context.is_superadmin ? 'administradora' : 'propietario',
+        role: (context.is_superadmin || context.is_viewer) ? 'administradora' : 'propietario',
         email: context.username || '',
         phone: '',
         unit: active ? active.unit_code : '',

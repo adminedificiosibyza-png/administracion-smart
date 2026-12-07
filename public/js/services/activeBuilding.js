@@ -12,6 +12,9 @@ export const BUILDING_VIEWS = [
   'admin-reportes', 'admin-comunicados', 'admin-configuracion', 'admin-auditoria', 'admin-datos-pago', 'admin-mantenimiento', 'admin-resultado'
 ];
 
+// Únicas pantallas de una cuenta de solo consulta
+export const VIEWER_VIEWS = ['admin-home', 'admin-dashboard', 'admin-cobranza', 'admin-reportes'];
+
 export const activeBuilding = {
   /** ¿La pantalla actual es de un edificio y hay uno elegido? */
   isInside(view) {

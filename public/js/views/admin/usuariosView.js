@@ -39,6 +39,7 @@ export function renderAdminUsuarios() {
   /* ---------------- lista ---------------- */
 
   function chipsHTML(person) {
+    if (person.role === 'consulta') return '<span class="badge badge-info">Solo consulta (contabilidad)</span>';
     if (!person.assignments.length) return '<span class="cell-note">Sin departamentos</span>';
     return person.assignments.map(a => {
       const u = a.units || {};
@@ -64,8 +65,8 @@ export function renderAdminUsuarios() {
         <td><div class="chip-list">${chipsHTML(p)}</div></td>
         <td>${p.is_active ? '<span class="badge badge-success">Activo</span>' : '<span class="badge badge-neutral">Desactivado</span>'}</td>
         <td style="text-align:right; white-space:nowrap;">
-          <button class="btn btn-outline btn-sm" data-act="assign" data-user="${p.id}"><i data-lucide="plus"></i> Departamento</button>
-          <button class="btn btn-outline btn-sm" data-act="reset" data-user="${p.id}"><i data-lucide="key-round"></i> Nueva contraseña</button>
+          ${p.role === 'consulta' ? '' : `<button class="btn btn-outline btn-sm" data-act="assign" data-user="${p.id}"><i data-lucide="plus"></i> Departamento</button>
+          <button class="btn btn-outline btn-sm" data-act="reset" data-user="${p.id}"><i data-lucide="key-round"></i> Nueva contraseña</button>`}
           <button class="btn btn-outline btn-sm" data-act="toggle" data-user="${p.id}">${p.is_active ? 'Desactivar' : 'Activar'}</button>
         </td>
       </tr>`).join('');
