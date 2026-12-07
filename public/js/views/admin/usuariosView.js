@@ -93,7 +93,7 @@ export function renderAdminUsuarios() {
         </div>
       </div>
       <div class="card">
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky">
           <table class="data-table">
             <thead><tr><th>Persona</th><th>Departamentos</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
             <tbody id="usuarios-tbody"></tbody>

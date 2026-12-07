@@ -102,7 +102,7 @@ const scopeNote = (r) => r.scope === 'COMPARTIDO'
 export function tableHTML(rows, { showBuildings = false, readOnly = false } = {}) {
   const LIMIT = 300;
   return `
-    <div class="table-responsive"><table class="data-table report-table">
+    <div class="table-responsive table-sticky"><table class="data-table report-table">
       <thead><tr><th>Período</th><th>Fecha de operación</th><th>Concepto</th>${showBuildings ? '<th>Edificio</th>' : ''}<th>Proveedor</th><th>Vencimiento</th>
         <th>Importe</th><th>Pagado</th><th>Saldo</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
       <tbody>${rows.length ? rows.slice(0, LIMIT).map(r => `<tr style="${r.status === 'ANULADO' ? 'opacity:.6;' : ''}">

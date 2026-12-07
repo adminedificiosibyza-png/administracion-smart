@@ -121,7 +121,7 @@ export function renderAdminReservasLive() {
       <h3 class="section-title"><i data-lucide="inbox"></i> Solicitudes de reservas (${pending.length})</h3>
       ${pending.length ? `
       <div class="card" style="margin-bottom: 2rem;">
-        <div class="table-responsive"><table class="data-table">
+        <div class="table-responsive table-sticky"><table class="data-table">
           <thead><tr><th>Propietario</th><th>Dpto</th><th>Área solicitada</th><th>Fecha solicitada</th><th>Inicio</th><th>Término</th><th>Pedido recibido</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>${pending.map(r => pendingRowHTML(r, pending)).join('')}</tbody>
         </table></div>
@@ -130,7 +130,7 @@ export function renderAdminReservasLive() {
       <h3 class="section-title"><i data-lucide="check-circle-2"></i> Próximas reservas aprobadas (${upcoming.length})</h3>
       ${upcoming.length ? `
       <div class="card" style="margin-bottom: 2rem;">
-        <div class="table-responsive"><table class="data-table">
+        <div class="table-responsive table-sticky"><table class="data-table">
           <thead><tr><th>Código</th><th>Área</th><th>Dpto</th><th>Propietario</th><th>Fecha</th><th>Horario</th><th style="text-align:right;">Acciones</th></tr></thead>
           <tbody>${upcoming.map(r => `
             <tr><td><strong>${esc(r.code)}</strong></td><td>${esc(r.area_name)}</td><td>Dpto ${esc(r.unit_code)}</td><td>${esc(r.owner_name)} ${channelTag(r)}</td>
@@ -156,7 +156,7 @@ export function renderAdminReservasLive() {
       </div>
 
       <h3 class="section-title"><i data-lucide="history"></i> Historial de reservas</h3>
-      <div class="card"><div class="table-responsive"><table class="data-table">
+      <div class="card"><div class="table-responsive table-sticky"><table class="data-table">
         <thead><tr><th>Código</th><th>Área</th><th>Dpto</th><th>Propietario</th><th>Fecha</th><th>Horario</th><th>Estado</th></tr></thead>
         <tbody>${history.length ? history.map(r => `
           <tr><td><strong>${esc(r.code)}</strong></td><td>${esc(r.area_name)}</td><td>Dpto ${esc(r.unit_code)}</td><td>${esc(r.owner_name)} ${channelTag(r)}</td>

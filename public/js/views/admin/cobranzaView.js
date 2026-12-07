@@ -196,7 +196,7 @@ export function renderAdminCobranza() {
       <div id="cobranza-summary-slot"></div>
 
       <div class="card">
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky">
           <table class="data-table cobranza-table">
             <thead>
               <tr>

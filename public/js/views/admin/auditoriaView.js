@@ -105,7 +105,7 @@ export function renderAdminAuditoria() {
         </div>
       </div>
       <div class="card">
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky">
           <table class="data-table">
             <thead><tr><th>Fecha y hora</th><th>Acción</th><th>Descripción</th><th>Realizado por</th></tr></thead>
             <tbody id="aud-body"><tr><td colspan="4" style="text-align:center; color: var(--text-dim);">Cargando...</td></tr></tbody>

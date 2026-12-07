@@ -74,7 +74,7 @@ export function createLedger({ showBuildingCol = true, onViewExpense, onExportPd
         </div>
       </div>
       ${st.error ? `<p class="form-error">${esc(st.error)}</p>` : ''}
-      <div class="table-responsive"><table class="data-table report-table">
+      <div class="table-responsive table-sticky"><table class="data-table report-table">
         <thead><tr><th>#</th><th>Registro</th><th>Fecha de operación</th><th>Categoría</th><th>Concepto</th>${showBuildingCol ? '<th>Edificio</th>' : ''}
           <th style="text-align:right;">Monto</th><th>Tipo</th>${st.showBalance ? '<th style="text-align:right;">Saldo</th>' : ''}<th style="text-align:right;">Acciones</th></tr></thead>
         <tbody>${rows.length ? rows.slice(0, st.shown).map(r => {

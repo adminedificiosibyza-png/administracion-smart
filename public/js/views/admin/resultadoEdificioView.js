@@ -67,7 +67,7 @@ export function renderAdminResultado() {
       </div>
       <div class="card" style="margin-bottom:1rem;"><h3 class="card-title" style="font-size:1rem; margin-bottom:.75rem;"><i data-lucide="book-open"></i> Libro de movimientos — ${esc(periodText(period))}</h3><div id="rs-ledger"></div></div>
       <div class="card"><h3 class="card-title" style="font-size:1rem; margin-bottom:.75rem;">Otros ingresos de este edificio</h3>
-        <div class="table-responsive"><table class="data-table report-table"><thead><tr><th>Fecha</th><th>Concepto</th><th>Importe</th><th style="text-align:right;">Acciones</th></tr></thead><tbody>
+        <div class="table-responsive table-sticky"><table class="data-table report-table"><thead><tr><th>Fecha</th><th>Concepto</th><th>Importe</th><th style="text-align:right;">Acciones</th></tr></thead><tbody>
           ${incomes.length ? incomes.map(i => `<tr style="${i.status === 'ANULADO' ? 'opacity:.6;' : ''}"><td>${formatDate(i.income_date)}</td><td style="white-space:normal;">${esc(i.concept)}${i.status === 'ANULADO' ? ' <span class="badge badge-danger">Anulado</span>' : ''}</td>
             <td><strong>${formatCurrency(i.amount)}</strong></td><td style="text-align:right; white-space:nowrap;">${i.status === 'VALIDO' ? `<button class="btn btn-outline btn-sm" data-inc-edit="${i.id}"><i data-lucide="pencil"></i></button> <button class="btn btn-outline btn-sm" data-inc-void="${i.id}" style="color: var(--status-danger);"><i data-lucide="ban"></i></button>` : ''}</td></tr>`).join('')
             : '<tr><td colspan="4" style="text-align:center; color: var(--text-dim);">Sin otros ingresos registrados.</td></tr>'}</tbody></table></div></div>`;

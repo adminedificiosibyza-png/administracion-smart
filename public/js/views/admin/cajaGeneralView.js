@@ -85,7 +85,7 @@ export function renderAdminCajaGeneral() {
         <div class="stat-item"><span class="stat-label" style="color: var(--status-danger);">De ellas vencidas</span><span class="stat-value highlight-danger">${money(cash.overdue_obligations)}</span></div>
       </div>` : '';
     const breakdown = (cash && !f.building && cash.by_building) ? `
-      <div class="table-responsive" style="margin-top:1rem;"><table class="data-table report-table"><thead><tr><th>Edificio</th><th>Cuotas cobradas</th><th>Otros ingresos</th><th>Gastos pagados</th><th>Resultado</th></tr></thead><tbody>
+      <div class="table-responsive table-sticky" style="margin-top:1rem;"><table class="data-table report-table"><thead><tr><th>Edificio</th><th>Cuotas cobradas</th><th>Otros ingresos</th><th>Gastos pagados</th><th>Resultado</th></tr></thead><tbody>
         ${cash.by_building.map(b => `<tr><td><strong>${esc(b.name)}</strong></td><td>${money(b.fees)}</td><td>${money(b.other)}</td><td>${money(b.spent)}</td><td><strong style="${b.result < 0 ? 'color: var(--status-danger);' : 'color: var(--primary);'}">${money(b.result)}</strong></td></tr>`).join('')}
         <tr><td><strong>General</strong></td><td>—</td><td>${money(cash.general_income)}</td><td>${money(cash.general_expenses)}</td>
           <td><strong style="${cash.general_income - cash.general_expenses < 0 ? 'color: var(--status-danger);' : ''}">${money(cash.general_income - cash.general_expenses)}</strong></td></tr>
@@ -144,7 +144,7 @@ export function renderAdminCajaGeneral() {
           <button class="btn btn-outline btn-sm" id="cg-csv"><i data-lucide="file-spreadsheet"></i> Exportar CSV</button></div>
         ${filtersHTML(f, { rows: expenses, providers, parts: 'gastos' })}<div id="cg-exp-table" style="margin-top:1rem;"></div></div>
       <div class="card"><h3 class="card-title" style="font-size:1rem; margin-bottom:.75rem;">Otros ingresos del período</h3>
-        <div class="table-responsive"><table class="data-table report-table"><thead><tr><th>Fecha</th><th>Edificio</th><th>Concepto</th><th>Importe</th><th style="text-align:right;">Acciones</th></tr></thead><tbody>
+        <div class="table-responsive table-sticky"><table class="data-table report-table"><thead><tr><th>Fecha</th><th>Edificio</th><th>Concepto</th><th>Importe</th><th style="text-align:right;">Acciones</th></tr></thead><tbody>
           ${inRange.length ? inRange.map(i => `<tr style="${i.status === 'ANULADO' ? 'opacity:.6;' : ''}"><td>${formatDate(i.income_date)}</td><td>${i.building_id ? esc((byId.get(i.building_id) || {}).name || '') : 'General'}</td>
             <td style="white-space:normal;">${esc(i.concept)}${i.status === 'ANULADO' ? ' <span class="badge badge-danger">Anulado</span>' : ''}</td><td><strong>${money(i.amount)}</strong></td>
             <td style="text-align:right; white-space:nowrap;">${i.status === 'VALIDO' ? `<button class="btn btn-outline btn-sm" data-inc-edit="${i.id}"><i data-lucide="pencil"></i></button> <button class="btn btn-outline btn-sm" data-inc-void="${i.id}" style="color: var(--status-danger);"><i data-lucide="ban"></i></button>` : ''}</td></tr>`).join('')

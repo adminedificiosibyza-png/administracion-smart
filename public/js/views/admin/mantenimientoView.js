@@ -131,7 +131,7 @@ export function renderAdminMantenimiento() {
           <select id="svc-filter" class="form-select">${[['TODOS', 'Todos'], ['ACTIVO', 'Activos'], ['INACTIVO', 'Inactivos'], ['FINALIZADO', 'Finalizados']].map(([k, l]) => `<option value="${k}" ${k === svcFilter ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         <button class="btn btn-primary btn-sm" id="svc-new"><i data-lucide="plus"></i> Nuevo servicio</button></div>
       <p class="cell-note" style="margin-bottom:.75rem;">Los servicios del catálogo vienen precargados pero inactivos: actívelos solo si el edificio los tiene contratados.</p>
-      <div class="table-responsive"><table class="data-table report-table"><thead><tr><th>Servicio</th><th>Proveedor</th><th>Frecuencia</th><th>Estimado</th><th>Próx. mantenimiento</th><th>Próx. vencimiento</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead><tbody>
+      <div class="table-responsive table-sticky"><table class="data-table report-table"><thead><tr><th>Servicio</th><th>Proveedor</th><th>Frecuencia</th><th>Estimado</th><th>Próx. mantenimiento</th><th>Próx. vencimiento</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead><tbody>
         ${list.length ? list.map(s => `<tr style="${s.status === 'ACTIVO' ? '' : 'opacity:.7;'}">
           <td style="white-space:normal; min-width:220px;"><strong>${esc(s.name)}</strong>${s.category ? `<span class="cell-note">${esc(s.category)}</span>` : ''}${s.description ? `<span class="cell-note">${esc(s.description)}</span>` : ''}</td>
           <td>${esc(provName(s.provider_id))}</td><td>${FREQUENCIES[s.frequency]}</td><td>${s.estimated_amount != null ? formatCurrency(s.estimated_amount) : '—'}</td>

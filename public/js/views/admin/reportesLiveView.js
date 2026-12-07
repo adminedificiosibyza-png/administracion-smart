@@ -169,7 +169,7 @@ export function renderAdminReportesLive() {
       </div>
 
       <div class="card">
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky">
           <table class="data-table report-table">
             <thead id="rep-head"></thead>
             <tbody id="rep-body"></tbody>

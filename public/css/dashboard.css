@@ -891,3 +891,7 @@
   .ann-body p { font-size: 0.9rem; }
   .ann-summary .btn { width: 100%; justify-content: center; }
 }
+
+/* ---------- Administración: la fila de títulos queda fija al bajar por una tabla larga ---------- */
+.table-sticky { max-height: 72vh; overflow: auto; }
+.table-sticky .data-table thead th { position: sticky; top: 0; z-index: 3; background: var(--bg-subtle); box-shadow: inset 0 -1px 0 var(--border-color); }

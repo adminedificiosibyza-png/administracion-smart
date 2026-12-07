@@ -110,7 +110,7 @@ export function renderAdminDirectorio() {
         </div>
       </div>
       <div class="card">
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky">
           <table class="data-table">
             <thead><tr><th>Dpto.</th><th>Piso</th><th>Titular</th><th>Otras personas</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
             <tbody id="dir-tbody"></tbody>
